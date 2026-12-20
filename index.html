@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#ffe9c9">
+<meta name="description" content="Le bon choix : jeu de réflexes du quotidien, version Unity (WebGL), jouable hors ligne.">
+<title>Le bon choix · Unity</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+@font-face{font-family:Fredoka;font-display:swap;font-weight:500;src:url(TemplateData/fonts/fredoka-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-display:swap;font-weight:700;src:url(TemplateData/fonts/fredoka-latin-700-normal.woff2) format('woff2')}
+:root{--ink:#2e2230;--soft:#7a6a72;--edge:#2e2230;--acc:#e8463a;--gold:#ffc53d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#101826}
+body{font:16px/1.45 Fredoka,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#ffe9c9;transition:opacity .6s;z-index:9}
+#load>div{text-align:center;font-size:clamp(36px,10vw,54px);font-weight:700;color:var(--acc);-webkit-text-stroke:2.5px var(--edge);paint-order:stroke fill;text-shadow:0 4px 0 var(--edge)}
+#load .bar{width:min(260px,70vw);height:18px;margin:14px auto 0;border:3px solid var(--edge);border-radius:99px;background:#fff;overflow:hidden}
+#load .bar i{display:block;height:100%;width:0;background:var(--gold) repeating-linear-gradient(-45deg,#ffffff55 0 8px,#0000 8px 16px);border-radius:99px;transition:width .2s}
+#load small{display:block;color:var(--soft);-webkit-text-stroke:0;text-shadow:none;font-weight:500;font-size:15px;margin-top:10px}
+#load.off{opacity:0;pointer-events:none}
+#err{display:none;position:fixed;left:12px;right:12px;bottom:12px;padding:12px 14px;background:#fff;border:3px solid var(--edge);border-radius:16px;font-weight:500;z-index:10}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="load"><div>Le bon choix<div class="bar"><i id="bar"></i></div><small id="msg">Chargement…</small></div></div>
+<div id="err"></div>
+<script>
+// mesures de chargement (lues par les tests : window.LBC_T)
+window.LBC_T = { start: performance.now() };
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+var bar = document.getElementById('bar'), msg = document.getElementById('msg');
+function fail(m) { var e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; }
+var buildUrl = 'Build';
+var config = {
+  arguments: new URLSearchParams(location.search).has('bench') ? ['-lbc', 'bench'] : [],
+  dataUrl: buildUrl + '/webgl.data',
+  frameworkUrl: buildUrl + '/webgl.framework.js',
+  codeUrl: buildUrl + '/webgl.wasm',
+  streamingAssetsUrl: 'StreamingAssets',
+  companyName: "EvoDev Solutions",
+  productName: "Le bon choix",
+  productVersion: "0.1.0",
+  showBanner: function (m, type) { if (type === 'error') fail(m); else console.warn(m); },
+  // rendu limité à 2x la densité CSS (comme la version C++), le jeu baisse ensuite selon la qualité
+  devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+};
+// appelés par le jeu (Assets/Plugins/WebGL/lbc.jslib)
+window.LBC_onReady = function () {
+  LBC_T.ready = performance.now();
+  var l = document.getElementById('load'); l.classList.add('off'); setTimeout(function () { l.remove(); }, 700);
+};
+window.LBC_onBench = function (s) { try { window.LBC_BENCH = JSON.parse(s); } catch (e) { window.LBC_BENCH = s; } console.log('LBC_BENCH', s); };
+var s = document.createElement('script');
+s.src = buildUrl + '/webgl.loader.js';
+s.onload = function () {
+  LBC_T.loader = performance.now();
+  createUnityInstance(document.getElementById('c'), config, function (p) {
+    bar.style.width = Math.round(100 * p) + '%';
+    if (p >= .9) msg.textContent = 'Préparation de la scène…';
+  }).then(function (u) { window.unityInstance = u; LBC_T.instance = performance.now(); })
+    .catch(function (m) { fail('Impossible de lancer le jeu : ' + m); });
+};
+s.onerror = function () { fail('Fichiers du jeu introuvables. Reconnecte-toi une fois à Internet pour les télécharger.'); };
+document.body.appendChild(s);
+</script>
+</body>
+</html>
