@@ -38,7 +38,7 @@ var bar = document.getElementById('bar'), msg = document.getElementById('msg');
 function fail(m) { var e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; }
 var buildUrl = 'Build';
 var config = {
-  arguments: new URLSearchParams(location.search).has('bench') ? ['-lbc', 'bench'] : [],
+  arguments: (function (q) { var c = q.get('lbc') || (q.has('bench') ? 'bench' : ''); return c ? ['-lbc', c] : []; })(new URLSearchParams(location.search)),
   dataUrl: buildUrl + '/webgl.data',
   frameworkUrl: buildUrl + '/webgl.framework.js',
   codeUrl: buildUrl + '/webgl.wasm',

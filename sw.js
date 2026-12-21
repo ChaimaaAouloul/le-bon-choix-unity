@@ -1,5 +1,5 @@
 // Généré par tools/pwa.py : ne pas modifier à la main.
-const CACHE = 'lbc-unity-79a1a0a334c5';
+const CACHE = 'lbc-unity-de6333dd4e62';
 const FILES = [
 "./",
 "Build/webgl.data",
