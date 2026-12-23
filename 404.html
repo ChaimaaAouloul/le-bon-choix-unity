@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le bon choix</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://chaimaaaouloul.github.io/offline-games/games/le-bon-choix/">
+<script>
+// La version Unity est retirée : on efface ce qu'elle gardait sur l'appareil, puis on ouvre le nouveau jeu.
+(async () => {
+  const but = '/offline-games/games/le-bon-choix/', fini = () => location.replace(but), secours = setTimeout(fini, 2500);
+  try {
+    for (const r of await navigator.serviceWorker.getRegistrations()) if (new URL(r.scope).pathname.startsWith('/le-bon-choix-unity/')) await r.unregister();
+    for (const k of await caches.keys()) if (/^lbc-unity-|^UnityCache.*Le bon choix/.test(k)) await caches.delete(k);
+  } catch (e) {}
+  clearTimeout(secours); fini();
+})();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14161c;color:#eef0f4;font:18px/1.5 system-ui,sans-serif;text-align:center}a{color:#ff5a5f}</style>
+</head>
+<body><p>Le jeu a changé d’adresse.<br><a href="/offline-games/games/le-bon-choix/">Jouer au jeu « Le bon choix »</a></p></body>
+</html>
